@@ -18,6 +18,8 @@ const ui = {
   resultTitle: document.getElementById("resultTitle"),
   resultEyebrow: document.getElementById("resultEyebrow"),
   resultXp: document.getElementById("resultXp"),
+  nextLevelButton: document.getElementById("nextLevelButton"),
+  retryButton: document.getElementById("retryButton"),
   pcModeButton: document.getElementById("pcModeButton"),
   mobileModeButton: document.getElementById("mobileModeButton"),
   joystick: document.getElementById("joystick"),
@@ -235,7 +237,9 @@ function endFight(victory) {
   ui.resultTitle.textContent = victory ? "VICTORY" : "DEFEATED";
   ui.resultEyebrow.textContent = victory ? (level % 5 === 0 ? "BOSS TRIAL COMPLETE" : "TRIAL COMPLETE") : "THE SHADOW WAITS";
   ui.resultXp.textContent = `+${earned}`;
-  document.getElementById("nextButton").textContent = victory && level < 20 ? "NEXT LEVEL ›" : victory ? "NEW CHALLENGE ›" : "TRY AGAIN ›";
+  ui.nextLevelButton.hidden = !victory;
+  ui.retryButton.hidden = victory;
+  ui.nextLevelButton.textContent = level < 20 ? "NEXT LEVEL ›" : "NEW CHALLENGE ›";
   setTimeout(() => ui.resultScreen.classList.remove("hidden"), 450);
   updateHealth();
 }
@@ -989,12 +993,13 @@ document.getElementById("restartButton").addEventListener("click", () => {
   resetLevel();
   wakeGame();
 });
-document.getElementById("nextButton").addEventListener("click", () => {
-  if (state === "defeat") resetLevel();
-  else {
-    level = level >= 20 ? 1 : level + 1;
-    resetLevel();
-  }
+ui.nextLevelButton.addEventListener("click", () => {
+  level = level >= 20 ? 1 : level + 1;
+  resetLevel();
+  wakeGame();
+});
+ui.retryButton.addEventListener("click", () => {
+  resetLevel();
   wakeGame();
 });
 document.getElementById("soundButton").addEventListener("click", e => {

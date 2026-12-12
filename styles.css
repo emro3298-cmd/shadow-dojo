@@ -250,6 +250,9 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
   background: rgba(14, 17, 16, .94);
   box-shadow: 0 16px 48px rgba(0, 0, 0, .45);
 }
+.result-card { width: min(360px, calc(100% - 24px)); }
+.result-card .primary-button { width: 100%; min-width: 0; }
+.result-card [hidden] { display: none; }
 .pause-card h2, .result-card h2 {
   margin: 10px 0 24px;
   font-family: Impact, "Arial Narrow", sans-serif;
@@ -454,6 +457,9 @@ body[data-control-mode="mobile"] .mobile-actions button:active { background: #a9
   .mode-option strong { font-size: 11px; }
   .mode-option span { font-size: 8px; }
   .start-screen .primary-button { margin-top: 10px; }
+  .result-card { padding: clamp(22px, 6vw, 38px); }
+  .result-card h2 { font-size: clamp(38px, 13vw, 54px); }
+  .result-card .primary-button { min-height: 54px; }
   .mobile-controls {
     position: fixed;
     z-index: 30;
