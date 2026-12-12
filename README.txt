@@ -3,9 +3,11 @@ SHADOW DOJO — SHADOW WARRIOR
 How to play on PC
 1. Extract the ZIP file.
 2. Open index.html in a modern web browser.
-3. Use A/D to move, W to jump, S to guard, E to punch, and R to kick.
-4. Press Escape to pause or resume.
-5. Use the music-note button to toggle sound effects.
+3. Choose PC or Phone controls on the welcome screen.
+4. On PC, use A/D to move, W to jump, S to guard, E to punch, and R to kick.
+5. On a phone, move with the joystick; push up to jump and down to guard. Use PUNCH and KICK buttons to attack.
+6. Press Escape to pause or resume on PC.
+7. Use the music-note button to toggle sound effects.
 
 Play on a phone over Wi-Fi
 1. Extract the ZIP on a PC with Python installed.

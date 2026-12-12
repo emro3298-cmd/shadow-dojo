@@ -36,6 +36,16 @@
             <h1>SHADOW<br /><em>WARRIOR</em></h1>
             <p>Twenty trials. One legacy. Become the warrior.</p>
           </div>
+          <div class="control-picker" role="group" aria-label="Choose your controls">
+            <button id="pcModeButton" class="mode-option" type="button" aria-pressed="false">
+              <strong>PC</strong>
+              <span>WASD <i>·</i> E / R</span>
+            </button>
+            <button id="mobileModeButton" class="mode-option" type="button" aria-pressed="false">
+              <strong>PHONE</strong>
+              <span>JOYSTICK <i>·</i> ATTACK</span>
+            </button>
+          </div>
           <button id="startButton" class="primary-button" type="button">BEGIN CHALLENGE <span>›</span></button>
         </div>
 
@@ -109,14 +119,18 @@
       </footer>
     </main>
 
-    <div class="mobile-controls" aria-label="Mobile controls">
-      <button type="button" data-control="left" aria-label="Move left">A</button>
-      <button type="button" data-control="jump" aria-label="Jump">W</button>
-      <button type="button" data-control="right" aria-label="Move right">D</button>
-      <button type="button" data-control="guard" aria-label="Guard">S</button>
-      <span class="mobile-control-gap" aria-hidden="true"></span>
-      <button type="button" data-control="punch" aria-label="Punch">E</button>
-      <button type="button" data-control="kick" aria-label="Kick">R</button>
+    <div class="mobile-controls" aria-label="Phone game controls">
+      <div id="joystick" class="joystick" role="application" aria-label="Movement joystick. Move up to jump and down to guard.">
+        <span class="joystick-arrow joystick-up" aria-hidden="true">⌃</span>
+        <span class="joystick-arrow joystick-down" aria-hidden="true">⌄</span>
+        <span class="joystick-arrow joystick-left" aria-hidden="true">‹</span>
+        <span class="joystick-arrow joystick-right" aria-hidden="true">›</span>
+        <div id="joystickKnob" class="joystick-knob"></div>
+      </div>
+      <div class="mobile-actions">
+        <button type="button" data-control="punch" aria-label="Punch" title="Punch">PUNCH</button>
+        <button type="button" data-control="kick" aria-label="Kick" title="Kick">KICK</button>
+      </div>
     </div>
 
     <script src="game.js"></script>

@@ -18,10 +18,17 @@ const ui = {
   resultTitle: document.getElementById("resultTitle"),
   resultEyebrow: document.getElementById("resultEyebrow"),
   resultXp: document.getElementById("resultXp"),
+  pcModeButton: document.getElementById("pcModeButton"),
+  mobileModeButton: document.getElementById("mobileModeButton"),
+  joystick: document.getElementById("joystick"),
+  joystickKnob: document.getElementById("joystickKnob"),
 };
 
 const keys = {};
 let state = "menu";
+let controlMode = window.matchMedia("(max-width: 800px), (pointer: coarse)").matches ? "mobile" : "pc";
+const joystick = { x: 0, y: 0, pointerId: null };
+let jumpHeld = false;
 let level = 1;
 let xp = 0;
 let timer = 60;
@@ -59,6 +66,18 @@ const enemyStyles = [
 ];
 
 function clamp(value, min, max) { return Math.max(min, Math.min(max, value)); }
+
+function setControlMode(mode) {
+  controlMode = mode;
+  document.body.dataset.controlMode = mode;
+  ui.pcModeButton.classList.toggle("selected", mode === "pc");
+  ui.mobileModeButton.classList.toggle("selected", mode === "mobile");
+  ui.pcModeButton.setAttribute("aria-pressed", String(mode === "pc"));
+  ui.mobileModeButton.setAttribute("aria-pressed", String(mode === "mobile"));
+}
+
+setControlMode(controlMode);
+document.body.dataset.gameState = state;
 
 function initializeAudio() {
   const AudioContextClass = window.AudioContext || window.webkitAudioContext;
@@ -110,6 +129,10 @@ function resetLevel() {
   player.attackTimer = 0;
   player.block = false;
   player.facing = 1;
+  jumpHeld = false;
+  joystick.x = 0;
+  joystick.y = 0;
+  resetJoystick();
 
   enemy.x = 1020;
   enemy.y = arena.ground;
@@ -134,6 +157,7 @@ function resetLevel() {
   document.getElementById("enemyPortrait").textContent = boss ? "魔" : "忍";
   updateHealth();
   state = "fight";
+  document.body.dataset.gameState = state;
   ui.startScreen.classList.add("hidden");
   ui.pauseScreen.classList.add("hidden");
   ui.resultScreen.classList.add("hidden");
@@ -205,6 +229,7 @@ function spawnParticles(x, y, color, count) {
 function endFight(victory) {
   if (state !== "fight") return;
   state = victory ? "victory" : "defeat";
+  document.body.dataset.gameState = state;
   const earned = victory ? 180 + level * 12 + (timer > 30 ? 40 : 0) : 35;
   if (victory) xp += earned;
   ui.resultTitle.textContent = victory ? "VICTORY" : "DEFEATED";
@@ -217,17 +242,21 @@ function endFight(victory) {
 
 function updatePlayer() {
   player.vx = 0;
-  player.block = !!keys.KeyS;
+  player.block = controlMode === "mobile" ? joystick.y > .55 : !!keys.KeyS;
 
   if (!player.block) {
-    if (keys.KeyA) player.vx = -player.speed;
-    if (keys.KeyD) player.vx = player.speed;
+    const horizontal = controlMode === "mobile"
+      ? joystick.x
+      : (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0);
+    player.vx = horizontal * player.speed;
   }
 
-  if ((keys.KeyW || keys.ArrowUp) && player.y >= arena.ground - 1) {
+  const jumpPressed = controlMode === "mobile" ? joystick.y < -.55 : !!(keys.KeyW || keys.ArrowUp);
+  if (jumpPressed && !jumpHeld && player.y >= arena.ground - 1) {
     player.vy = -15;
     playSound("jump");
   }
+  jumpHeld = jumpPressed;
   if (keys.KeyE) startAttack(player, "punch");
   if (keys.KeyR) startAttack(player, "kick");
 
@@ -933,9 +962,11 @@ window.addEventListener("keydown", e => {
   keys[e.code] = true;
   if (e.code === "Escape" && state === "fight") {
     state = "paused";
+    document.body.dataset.gameState = state;
     ui.pauseScreen.classList.remove("hidden");
   } else if (e.code === "Escape" && state === "paused") {
     state = "fight";
+    document.body.dataset.gameState = state;
     ui.pauseScreen.classList.add("hidden");
     wakeGame();
   }
@@ -950,6 +981,7 @@ document.getElementById("startButton").addEventListener("click", () => {
 });
 document.getElementById("resumeButton").addEventListener("click", () => {
   state = "fight";
+  document.body.dataset.gameState = state;
   ui.pauseScreen.classList.add("hidden");
   wakeGame();
 });
@@ -978,11 +1010,48 @@ document.getElementById("soundButton").addEventListener("click", e => {
   }
 });
 
-document.querySelectorAll(".mobile-controls button").forEach(button => {
-  const control = button.dataset.control;
-  const code = { left: "KeyA", right: "KeyD", jump: "KeyW", guard: "KeyS", punch: "KeyE", kick: "KeyR" }[control];
-  button.addEventListener("pointerdown", e => { e.preventDefault(); keys[code] = true; });
-  button.addEventListener("pointerup", e => { e.preventDefault(); keys[code] = false; });
+ui.pcModeButton.addEventListener("click", () => setControlMode("pc"));
+ui.mobileModeButton.addEventListener("click", () => setControlMode("mobile"));
+
+function moveJoystick(event) {
+  if (event.pointerId !== joystick.pointerId) return;
+  const rect = ui.joystick.getBoundingClientRect();
+  const dx = event.clientX - (rect.left + rect.width / 2);
+  const dy = event.clientY - (rect.top + rect.height / 2);
+  const distance = Math.hypot(dx, dy);
+  const radius = rect.width * .32;
+  const strength = distance === 0 ? 0 : Math.min(1, distance / radius);
+  joystick.x = distance === 0 ? 0 : dx / distance * strength;
+  joystick.y = distance === 0 ? 0 : dy / distance * strength;
+  const offset = (rect.width - ui.joystickKnob.offsetWidth) / 2;
+  ui.joystickKnob.style.transform = `translate(calc(-50% + ${joystick.x * offset}px), calc(-50% + ${joystick.y * offset}px))`;
+}
+
+function resetJoystick() {
+  joystick.pointerId = null;
+  joystick.x = 0;
+  joystick.y = 0;
+  if (ui.joystickKnob) ui.joystickKnob.style.transform = "translate(-50%, -50%)";
+}
+
+ui.joystick.addEventListener("pointerdown", event => {
+  event.preventDefault();
+  joystick.pointerId = event.pointerId;
+  ui.joystick.setPointerCapture(event.pointerId);
+  moveJoystick(event);
+});
+ui.joystick.addEventListener("pointermove", moveJoystick);
+ui.joystick.addEventListener("pointerup", resetJoystick);
+ui.joystick.addEventListener("pointercancel", resetJoystick);
+
+document.querySelectorAll(".mobile-actions button").forEach(button => {
+  const code = { punch: "KeyE", kick: "KeyR" }[button.dataset.control];
+  button.addEventListener("pointerdown", event => {
+    event.preventDefault();
+    button.setPointerCapture(event.pointerId);
+    keys[code] = true;
+  });
+  button.addEventListener("pointerup", () => { keys[code] = false; });
   button.addEventListener("pointercancel", () => { keys[code] = false; });
 });
 
